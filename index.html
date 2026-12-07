@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Happy New Year — 2027</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- SILK FABRIC TRANSITION OVERLAY -->
+  <div id="silkOverlay" class="silk-overlay" aria-hidden="true">
+    <canvas id="silkCanvas" class="silk-canvas"></canvas>
+  </div>
+
+  <!-- FLOWER BLOOM & PARTING CURTAIN OVERLAY -->
+  <div id="flowerBloomOverlay" class="flower-bloom-overlay" aria-hidden="true">
+    <canvas id="flowerBloomCanvas"></canvas>
+  </div>
+
+  <!-- FULL-SCREEN COUNTDOWN GATE UNTIL 01.01.2027 -->
+  <div id="countdownGate" class="countdown-gate" aria-live="polite">
+    <div class="countdown-gate-card">
+      <p class="kicker">LOCKED UNTIL MIDNIGHT • 01.01.2027</p>
+      <p class="body-copy" style="margin-bottom: 16px;">This issue unlocks the moment the countdown hits zero.</p>
+      <div id="gateCountdownTimer" class="gate-timer">LOADING...</div>
+    </div>
+  </div>
+
+  <!-- EDITORIAL ZINE INTRO SCREEN -->
+  <div id="introScreen" class="intro-overlay" aria-live="polite">
+    <div class="intro-card">
+      <p class="kicker">ISSUE 2027 • MIDNIGHT EDITION</p>
+      <h2>A Midnight Issue for <span>Us</span></h2>
+      <p class="intro-quote">"From rough days and quiet doubts to everything we're stepping into next."</p>
+      <p class="body-copy" style="margin-bottom: 18px;">
+        Take your time scrolling through this—every page was put together for you by Vedant.
+      </p>
+      <button id="enterIssueBtn" class="action-btn dark-btn" type="button" style="margin-bottom: 0;">ENTER ISSUE →</button>
+    </div>
+  </div>
+
+  <main class="page">
+    <header class="top-meta">
+      <span>ISSUE 2027 — MIDNIGHT EDITION</span>
+      <div class="top-meta-right">
+        <span>01.01.2027</span>
+      </div>
+    </header>
+
+    <!-- Live Countdown to 01.01.2027 -->
+    <section class="countdown-strip" aria-label="Countdown to January 1, 2027">
+      <span class="countdown-label">COUNTDOWN TO 01.01.2027</span>
+      <strong id="nyCountdown">LOADING...</strong>
+    </section>
+
+    <!-- Uiverse Audio Card (3 Tracks) -->
+    <!--
+      From Uiverse.io by Praashoo7 - https://uiverse.io/Praashoo7/thin-sloth-31
+      MIT License, Copyright (c) Praashoo7 (Prashant)
+    -->
+    <section id="uiverseAudioPlayer" class="uiv-player-wrap" aria-label="Playlist Player">
+      <div class="uiv-main">
+        <div class="uiv-currentplaying">
+          <div class="uiv-brand-left">
+            <svg height="38px" width="38px" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="uiv-icon" aria-hidden="true">
+              <radialGradient gradientUnits="userSpaceOnUse" gradientTransform="translate(0 -534)" r="43.888" cy="572.064" cx="33.34" id="ipdIa4~cOclR8yt_ClW93a">
+                <stop stop-color="#f4e9c3" offset="0"></stop>
+                <stop stop-color="#f8eecd" offset=".219"></stop>
+                <stop stop-color="#fdf4dc" offset=".644"></stop>
+                <stop stop-color="#fff6e1" offset="1"></stop>
+              </radialGradient>
+              <path d="M51.03,37.34c0.16,0.98,1.08,1.66,2.08,1.66h5.39c2.63,0,4.75,2.28,4.48,4.96	C62.74,46.3,60.64,48,58.29,48H49c-1.22,0-2.18,1.08-1.97,2.34c0.16,0.98,1.08,1.66,2.08,1.66h8.39c1.24,0,2.37,0.5,3.18,1.32	C61.5,54.13,62,55.26,62,56.5c0,2.49-2.01,4.5-4.5,4.5h-49c-1.52,0-2.9-0.62-3.89-1.61C3.62,58.4,3,57.02,3,55.5	C3,52.46,5.46,50,8.5,50H14c1.22,0,2.18-1.08,1.97-2.34C15.81,46.68,14.89,44,13.89,44H5.5c-2.63,0-4.75-2.28-4.48-4.96	C1.26,36.7,3.36,35,5.71,35H8c1.71,0,3.09-1.43,3-3.16C10.91,30.22,9.45,29,7.83,29H4.5c-2.63,0-4.75-2.28-4.48-4.96	C0.26,21.7,2.37,20,4.71,20H20c0.83,0,1.58-0.34,2.12-0.88C22.66,18.58,23,17.83,23,17c0-1.66-1.34-3-3-3h-1.18	c-0.62-0.09-1.43,0-2.32,0h-9c-1.52,0-2.9-0.62-3.89-1.61S2,10.02,2,8.5C2,5.46,4.46,3,7.5,3h49c3.21,0,5.8,2.79,5.47,6.06	C61.68,11.92,60.11,14,57.24,14H52c-2.76,0-5,2.24-5,5c0,1.38,0.56,2.63,1.46,3.54C49.37,23.44,50.62,24,52,24h6.5	c3.21,0,5.8,2.79,5.47,6.06C63.68,32.92,61.11,35,58.24,35H53C51.78,35,50.82,36.08,51.03,37.34z" fill="url(#ipdIa4~cOclR8yt_ClW93a)"></path>
+              <linearGradient gradientUnits="userSpaceOnUse" gradientTransform="translate(0 -534)" y2="590.253" y1="530.096" x2="32" x1="32" id="ipdIa4~cOclR8yt_ClW93b">
+                <stop stop-color="#d94e28" offset="0"></stop>
+                <stop stop-color="#c94420" offset=".5"></stop>
+                <stop stop-color="#a83416" offset="1"></stop>
+              </linearGradient>
+              <path d="M57,32c0,12.837-9.663,23.404-22.115,24.837C33.942,56.942,32.971,57,32,57	c-1.644,0-3.25-0.163-4.808-0.471C15.683,54.298,7,44.163,7,32C7,18.192,18.192,7,32,7S57,18.192,57,32z" fill="url(#ipdIa4~cOclR8yt_ClW93b)"></path>
+              <path d="M41.683,44.394c-0.365,0-0.731-0.181-1.096-0.365c-3.471-2.009-7.674-3.105-12.24-3.105	c-2.559,0-5.116,0.364-7.491,0.912c-0.365,0-0.914,0.183-1.096,0.183c-0.914,0-1.461-0.732-1.461-1.462	c0-0.913,0.547-1.463,1.279-1.643c2.923-0.732,5.846-1.096,8.951-1.096c5.116,0,9.866,1.276,13.885,3.655	c0.548,0.364,0.914,0.73,0.914,1.642C43.145,43.847,42.414,44.394,41.683,44.394z M44.241,38.181c-0.547,0-0.912-0.18-1.279-0.364	c-3.835-2.375-9.135-3.839-15.163-3.839c-2.924,0-5.664,0.366-7.674,0.916c-0.549,0.18-0.731,0.18-1.096,0.18	c-1.096,0-1.827-0.912-1.827-1.826c0-1.096,0.549-1.645,1.461-2.009c2.74-0.73,5.481-1.279,9.317-1.279	c6.213,0,12.241,1.463,16.991,4.384c0.73,0.364,1.096,1.096,1.096,1.826C46.069,37.269,45.337,38.181,44.241,38.181z M47.165,30.876	c-0.548,0-0.731-0.182-1.279-0.364c-4.385-2.559-10.961-4.021-17.356-4.021c-3.289,0-6.577,0.366-9.5,1.096	c-0.366,0-0.731,0.182-1.279,0.182c-1.279,0.183-2.193-0.912-2.193-2.192c0-1.279,0.731-2.009,1.644-2.192	c3.471-1.096,7.125-1.462,11.327-1.462c6.943,0,14.25,1.462,19.731,4.567c0.73,0.366,1.278,1.096,1.278,2.193	C49.357,29.961,48.442,30.876,47.165,30.876z" fill="#fff"></path>
+            </svg>
+            <div>
+              <p class="uiv-heading">Currently Playing</p>
+              <p class="uiv-sub">Every Breath You Take</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="uiv-scroll-hint">play this while you scroll</p>
+
+        <div class="uiv-rows">
+          <div class="uiv-loader is-active" data-primary="true" data-src="site-song.mp3">
+            <div class="uiv-right-slot">
+              <div class="uiv-song">
+                <p class="uiv-name">Every Breath You Take</p>
+                <p class="uiv-artist">The Police • site-song.mp3</p>
+              </div>
+              <div class="uiv-albumcover" aria-hidden="true">
+                <svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="38" height="38" fill="#181818" />
+                  <rect x="4" y="8" width="30" height="4" fill="#3b82f6" />
+                  <rect x="4" y="15" width="30" height="4" fill="#facc15" />
+                  <rect x="4" y="22" width="30" height="4" fill="#d94e28" />
+                </svg>
+              </div>
+            </div>
+            <div class="uiv-loading">
+              <div class="uiv-load"></div>
+              <div class="uiv-load"></div>
+              <div class="uiv-load"></div>
+              <div class="uiv-load"></div>
+            </div>
+            <div class="uiv-play"></div>
+          </div>
+
+          <div class="uiv-loader" data-src="track-2.mp3">
+            <div class="uiv-right-slot">
+              <div class="uiv-song">
+                <p class="uiv-name">Iris</p>
+                <p class="uiv-artist">Goo Goo Dolls • track-2.mp3</p>
+              </div>
+              <div class="uiv-albumcover" aria-hidden="true">
+                <svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="irisGrad" cx="50%" cy="45%" r="55%">
+                      <stop offset="0%" stop-color="#f8eecd" />
+                      <stop offset="55%" stop-color="#4f6d9a" />
+                      <stop offset="100%" stop-color="#192236" />
+                    </radialGradient>
+                  </defs>
+                  <rect width="38" height="38" fill="url(#irisGrad)" />
+                  <circle cx="19" cy="19" r="7" fill="none" stroke="#fff6e1" stroke-width="1.5" />
+                  <circle cx="19" cy="19" r="2.5" fill="#d94e28" />
+                </svg>
+              </div>
+            </div>
+            <div class="uiv-loading">
+              <div class="uiv-load"></div>
+              <div class="uiv-load"></div>
+              <div class="uiv-load"></div>
+              <div class="uiv-load"></div>
+            </div>
+            <div class="uiv-play"></div>
+          </div>
+
+          <div class="uiv-loader" data-src="track-3.mp3">
+            <div class="uiv-right-slot">
+              <div class="uiv-song">
+                <p class="uiv-name">Fix You</p>
+                <p class="uiv-artist">Coldplay • track-3.mp3</p>
+              </div>
+              <div class="uiv-albumcover" aria-hidden="true">
+                <svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="38" height="38" fill="#181818" />
+                  <rect x="5" y="6" width="12" height="11" fill="#e6c280" />
+                  <rect x="20" y="6" width="13" height="11" fill="#d94e28" />
+                  <rect x="5" y="20" width="16" height="12" fill="#f7f5f0" />
+                  <rect x="24" y="20" width="9" height="12" fill="#7c98ab" />
+                </svg>
+              </div>
+            </div>
+            <div class="uiv-loading">
+              <div class="uiv-load"></div>
+              <div class="uiv-load"></div>
+              <div class="uiv-load"></div>
+              <div class="uiv-load"></div>
+            </div>
+            <div class="uiv-play"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Hero: Midnight Letter -->
+    <section id="topHero" class="hero">
+      <div class="letter">
+        <p class="kicker">MIDNIGHT ARCHIVE</p>
+        <h1>Happy New Year, <span>2027</span>.</h1>
+        <p class="quote">"Every good memory from this year has you in it."</p>
+
+        <div class="specs">
+          <div class="spec-row"><span>FOR</span><strong>YOU</strong></div>
+          <div class="spec-row"><span>VALUE</span><strong>PRICELESS</strong></div>
+          <div class="spec-row"><span>CHAPTER</span><strong>2027 &amp; BEYOND</strong></div>
+        </div>
+
+        <p class="body-copy">
+          Thank you for the laughs, the late-night talks, and making ordinary days feel special. Looking back at 2026, my favorite moments were always the ones with you. Here's to everything we're doing next.
+        </p>
+        <p class="sign">— Vedant</p>
+
+        <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="celebrateBtn" class="sl-btn" type="button">✦ CELEBRATE 2027</button>
+          <button id="replayBloomBtn" class="sl-btn" type="button">❀ FLOWER BLOOM</button>
+          <button id="kissySpamBtn" class="sl-btn" type="button">😘 KISSY SPAM</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Scroll Velocity Marquee -->
+    <section class="sv-strip" data-scroll-velocity aria-hidden="true">
+      <div class="sv-row sv-mono" data-dir="-1" data-speed="36">
+        <div class="sv-inner">
+          <span class="sv-chunk">
+            ISSUE 2027<span class="sv-star">✦</span>JULY 19<span class="sv-star">✦</span>MERAKI<span class="sv-star">✦</span>EUNOIA<span class="sv-star">✦</span>MIDNIGHT EDITION<span class="sv-star">✦</span>
+          </span>
+        </div>
+      </div>
+      <div class="sv-row sv-serif" data-dir="1" data-speed="28">
+        <div class="sv-inner">
+          <span class="sv-chunk">
+            For You<span class="sv-star">✦</span>Priceless<span class="sv-star">✦</span>01.01.2027<span class="sv-star">✦</span>Chapter 2027 &amp; Beyond<span class="sv-star">✦</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Hold-to-Print Heartfelt Dispatch -->
+    <section id="dispatchSection" class="block">
+      <div class="section-bar">
+        <span class="pill">MIDNIGHT DISPATCH</span>
+        <span id="dispatchPct">0% PRINTED</span>
+      </div>
+      <div class="dispatch-box">
+        <div class="dispatch-progress">
+          <div id="dispatchFill" class="dispatch-fill"></div>
+        </div>
+        <p id="dispatchPaper" class="dispatch-paper"><span class="dispatch-placeholder">Press and hold below to print your letter...</span></p>
+        <div id="dispatchStamp" class="dispatch-stamp">STAMPED • VEDANT — 01.01.2027</div>
+      </div>
+      <div class="dispatch-controls">
+        <button id="holdPrintBtn" class="action-btn dark-btn">PRESS &amp; HOLD TO PRINT</button>
+        <button id="instantPrintBtn" class="action-btn small-btn">PRINT ALL</button>
+        <button id="reprintBtn" class="action-btn small-btn">↻</button>
+      </div>
+    </section>
+
+    <!-- 3. Open When Envelopes -->
+    <section class="block">
+      <div class="section-bar">
+        <span class="pill">OPEN WHEN... ARCHIVE</span>
+        <span>01</span>
+      </div>
+      <div class="envelopes">
+        <button class="env" data-note="Happy New Year! Wherever you are right now, know that you're the first person on my mind as 2027 begins.">Open at midnight</button>
+        <button class="env" data-note="Text me whenever you miss me—even if it's 3 AM. I'm always one call away from you.">Open when you miss me</button>
+        <button class="env" data-note="Take a deep breath. You've got this, and I'm always in your corner cheering you on.">Open when you're stressed</button>
+      </div>
+      <div id="noteDisplay" class="note-box">Tap an envelope above to unseal a note.</div>
+    </section>
+
+    <!-- 4. Clip of Both of Us -->
+    <section class="block">
+      <div class="section-bar">
+        <span class="pill">US — CLIP</span>
+        <span>02</span>
+      </div>
+      <a id="openClipBtn" href="us.mp4" class="action-btn dark-btn clip-link">OPEN ↗</a>
+    </section>
+
+    <!-- 5. Interactive 2027 Bucket List -->
+    <section id="bucketSection" class="block">
+      <div class="section-bar">
+        <span class="pill">2027 BUCKET LIST</span>
+        <span>03</span>
+      </div>
+      <p class="body-copy" style="margin-bottom: 12px;">Tap items to check them off, or add your own wish for us in 2027:</p>
+      <ul id="bucketList" class="checklist"></ul>
+      <div class="wish-form">
+        <input type="text" id="wishInput" placeholder="Add a 2027 date or wish..." />
+        <button id="addWishBtn" class="action-btn small-btn">ADD</button>
+      </div>
+    </section>
+
+    <!-- 6. 2027 Midnight Reflection & Vibe Note -->
+    <section class="block">
+      <div class="section-bar">
+        <span class="pill">2027 REFLECTION — YOUR TURN</span>
+        <span>04</span>
+      </div>
+      <p class="body-copy" style="margin-bottom: 12px;">
+        What's one thing you want more of in 2027—or something you want to tell me right as the new year starts?
+      </p>
+      <div id="vibeTags" class="vibe-tags">
+        <button type="button" class="vibe-tag" data-vibe="Sneaky drives">Sneaky drives</button>
+        <button type="button" class="vibe-tag" data-vibe="Peace &amp; less stress">Peace &amp; less stress</button>
+        <button type="button" class="vibe-tag" data-vibe="More laughs">More laughs</button>
+        <button type="button" class="vibe-tag" data-vibe="Big wins">Big wins</button>
+      </div>
+      <div class="reflection-form">
+        <textarea id="reflectionInput" rows="2" placeholder="Write a 2027 wish or note for Vedant..."></textarea>
+        <button id="saveReflectionBtn" type="button" class="action-btn dark-btn" style="margin-bottom: 0;">SAVE FOR 2027</button>
+      </div>
+      <div id="reflectionStatus" class="note-box" style="margin-top: 10px;">Nothing saved yet—pick a vibe or write a note.</div>
+    </section>
+
+    <!-- 7. Editorial Memory Card Match Mini-Game -->
+    <section class="block">
+      <div class="section-bar">
+        <span class="pill">MEMORY MATCH — MINI GAME</span>
+        <span>05</span>
+      </div>
+      <div class="game-top">
+        <span id="moveCounter">MOVES: 0 • PAIRS: 0 / 6</span>
+        <button id="resetGameBtn" class="action-btn small-btn">↻ RESET</button>
+      </div>
+      <div id="memoryGrid" class="memory-grid"></div>
+      <div id="voucherBox" class="voucher-box">
+        Match all 6 photo pairs to unlock your secret 2027 voucher...
+      </div>
+    </section>
+
+    <!-- 8. 2027 Date Picker + Polaroid -->
+    <section class="block split-bottom">
+      <div class="polaroid-card">
+        <img src="photos/polaroid.jpg" alt="Polaroid" onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=400&q=80'">
+        <p>XOXO — 2027</p>
+      </div>
+
+      <div class="picker-side">
+        <div class="section-bar">
+          <span class="pill">2027 DATE ROULETTE</span>
+          <span>06</span>
+        </div>
+        <p class="body-copy" style="margin-bottom: 12px;">Spin to lock in our next hangout—whatever it lands on, I'm taking you.</p>
+        <button id="pickDateBtn" class="action-btn">SPIN FOR OUR NEXT DATE</button>
+        <div id="dateResult" class="note-box">Ready to spin...</div>
+      </div>
+    </section>
+
+    <!-- 9. Edit Link + After-Edit Note Trigger -->
+    <section class="block">
+      <div class="section-bar">
+        <span class="pill">EDIT</span>
+        <span>07</span>
+      </div>
+      <a id="openOutroBtn" href="edit.mp4" class="action-btn dark-btn clip-link">OPEN ↗</a>
+
+      <div class="section-bar" style="margin-top: 22px;">
+        <span class="pill">AFTER THE EDIT — JULY 19</span>
+        <span>08</span>
+      </div>
+      <button id="openStoryNoteBtn" type="button" class="action-btn clip-link">READ NOTE ↗</button>
+    </section>
+
+    <!-- 10. Before 2026 Ends -->
+    <section id="yearEndSection" class="block">
+      <div class="section-bar">
+        <span class="pill">BEFORE 2026 ENDS</span>
+        <span>09</span>
+      </div>
+      <div class="year-end-grid">
+        <div class="year-end-photo">
+          <img
+            src="https://i.pinimg.com/736x/39/81/10/398110fa7b2348d89da601b29d589362.jpg"
+            alt="Before 2026 ends memory"
+            referrerpolicy="no-referrer"
+            onclick="toggleColor(this)"
+            onerror="this.src='photos/1.jpg'"
+          />
+          <p>END OF 2026</p>
+        </div>
+
+        <div class="year-end-note">
+          <p class="kicker">A QUIET NOTE BEFORE MIDNIGHT</p>
+          <ul class="year-end-list">
+            <li>thankyou for helping me</li>
+            <li>thankyou for being there</li>
+            <li>thankyou for listening</li>
+            <li>thankyou for understanding</li>
+            <li>thankyou for beleiving</li>
+            <li>thankyou for showing up</li>
+            <li>thankyou for making life feel a little lighter</li>
+          </ul>
+          <p class="sign">— Vedant</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <button type="button" class="action-btn small-btn silk-jump-btn" data-target="topHero" data-shade="champagneGold">〰 BACK TO TOP ↑</button>
+      </div>
+    </section>
+
+    <!-- Editorial Word Definitions Footer -->
+    <footer class="defs">
+      <div><strong>MERAKI (n.)</strong> — Doing something with soul, creativity, and love.</div>
+      <div><strong>EUNOIA (n.)</strong> — Pure goodwill and genuine affection toward someone you care about.</div>
+    </footer>
+  </main>
+
+  <!-- FULL-SCREEN JULY 19 NOTE OVERLAY (THE NOTE ITSELF CRUMPLES OVER edit.mp4) -->
+  <div id="storyOverlay" class="story-overlay" aria-hidden="true">
+    <div class="bg-video-wrap">
+      <video id="bgEditVideo" loop muted playsinline preload="auto">
+        <source src="edit.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="bg-scrim"></div>
+
+    <div style="position: relative; z-index: 2; max-width: 680px; margin: 0 auto;">
+      <div class="top-bar" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+        <button id="closeStoryNoteBtn" class="audio-btn" type="button">← BACK</button>
+        <div style="display: flex; gap: 8px;">
+          <button id="resetStoryCrumpleBtn" class="audio-btn" type="button">↻ SMOOTH</button>
+          <button id="toggleAudioBtn" class="audio-btn" type="button">🔊 PAUSE SONG</button>
+        </div>
+      </div>
+
+      <div id="storyPaperStage" class="paper-crumple" style="height: min(1980px, 345vw); min-height: 1180px; background: transparent; border: none; box-shadow: none;">
+        <canvas class="paper-crumple-canvas" aria-hidden="true"></canvas>
+        <button type="button" class="paper-crumple-hit" aria-label="Hold and drag the July 19 letter to crumple it" aria-pressed="false"></button>
+        <span class="paper-crumple-focus" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Separate background song while scrolling the main zine -->
+  <audio id="siteSong" loop preload="auto">
+    <source src="site-song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Dedicated song inside the July 19 note overlay -->
+  <audio id="bgSong" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script src="script.js"></script>
+  <script type="module" src="paper-crumple.js"></script>
+  <script src="star-border.js"></script>
+  <script src="scroll-velocity.js"></script>
+  <script src="scroll-mask.js"></script>
+  <script src="uiverse-player.js"></script>
+  <script src="spicy-liger-btn.js"></script>
+</body>
+</html>

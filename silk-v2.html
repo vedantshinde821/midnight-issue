@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Silk V3 — 3D WebGL Satin Curtain Transition</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b0d13;
+      color: #f7f4ec;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+    }
+
+    #curtainCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 9990;
+      pointer-events: none;
+      touch-action: none;
+      display: block;
+    }
+
+    .controls {
+      max-width: 680px;
+      margin: 0 auto 20px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 14px;
+      min-height: 42px;
+      border-radius: 8px;
+      border: 1px solid rgba(230, 207, 163, 0.65);
+      background: #171b26;
+      color: #f3e2be;
+      cursor: pointer;
+    }
+
+    .btn:hover,
+    .btn.active {
+      background: #e6cfa3;
+      color: #0b0e14;
+    }
+
+    .btn-primary {
+      background: #e6cfa3;
+      color: #0b0e14;
+      border-color: #f5e6c8;
+    }
+
+    .btn-primary:hover {
+      background: #f5e6c8;
+    }
+
+    .scene {
+      display: none;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 26px;
+      border-radius: 12px;
+      border: 1px solid rgba(235, 205, 148, 0.28);
+      min-height: 55vh;
+    }
+
+    .scene.active {
+      display: block;
+    }
+
+    #sceneOne {
+      background: #131b30;
+    }
+
+    #sceneTwo {
+      background: #2b0712;
+    }
+
+    .scene-tag {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: #e6cfa3;
+      margin-bottom: 10px;
+    }
+
+    .scene h1,
+    .scene h2 {
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+
+    .scene p {
+      font-size: 14px;
+      color: #ebe3d5;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="curtainCanvas"></canvas>
+
+  <div class="controls">
+    <button type="button" class="btn btn-primary" id="pullBtn">Pull Curtain Across →</button>
+    <button type="button" class="btn active" data-preset="burgundyGold">Burgundy + Gold</button>
+    <button type="button" class="btn" data-preset="navyGold">Midnight Navy + Gold</button>
+    <button type="button" class="btn" data-preset="champagne">Champagne Gold</button>
+  </div>
+
+  <section id="sceneOne" class="scene active">
+    <p class="scene-tag">SCENE 01 • MIDNIGHT ARCHIVE</p>
+    <h1>First Section</h1>
+    <p>Pick a satin color above, then click <strong>Pull Curtain Across →</strong> to watch the 3D curtain glide across, swap to Scene Two at the midpoint, and reveal it smoothly.</p>
+  </section>
+
+  <section id="sceneTwo" class="scene">
+    <p class="scene-tag">SCENE 02 • BURGUNDY EDITION</p>
+    <h2>Second Section</h2>
+    <p>You made it to Scene Two! Click <strong>Pull Curtain Across →</strong> again to sweep back to Scene One.</p>
+  </section>
+
+  <script>
+    const PRESETS = {
+      burgundyGold: {
+        base: [0.36, 0.045, 0.11],
+        deep: [0.09, 0.008, 0.025],
+        gold: [0.98, 0.84, 0.58]
+      },
+      navyGold: {
+        base: [0.05, 0.10, 0.26],
+        deep: [0.01, 0.02, 0.07],
+        gold: [0.96, 0.82, 0.56]
+      },
+      champagne: {
+        base: [0.64, 0.49, 0.28],
+        deep: [0.22, 0.15, 0.07],
+        gold: [1.0, 0.96, 0.82]
+      }
+    };
+
+    let currentPreset = PRESETS.burgundyGold;
+
+    const canvas = document.getElementById('curtainCanvas');
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    const vsSource = `
+      attribute vec2 a_uv;
+      uniform float u_time;
+      uniform float u_progress; // 0.0 = off-left, 0.5 = full cover, 1.0 = off-right
+      varying vec2 v_uv;
+
+      void main() {
+        v_uv = a_uv;
+
+        float hang = a_uv.y; // 0 at top rod, 1 at bottom hem
+        float vel = sin(u_progress * 3.14159265); // peaks mid-pull
+
+        // Curtain width in clip space (2.4 covers full screen with room for wavy edges)
+        float clothWidth = 2.45;
+
+        // Center travels from -2.45 (off-left) to +2.45 (off-right)
+        float centerX = mix(-2.45, 2.45, u_progress);
+
+        // Air drag: top leads, bottom trails behind naturally
+        float airDrag = -0.34 * vel * (hang * hang);
+
+        // Organic edge billow as the cloth moves through the air
+        float edgeWave = sin(hang * 5.2 - u_time * 3.2 + a_uv.x * 4.0) * 0.065 * (0.35 + 0.65 * vel);
+
+        float x = centerX + (a_uv.x - 0.5) * clothWidth + airDrag + edgeWave;
+        float y = (1.0 - a_uv.y * 2.0) * 1.05;
+
+        gl_Position = vec4(x, y, 0.0, 1.0);
+      }
+    `;
+
+    const fsSource = `
+      precision highp float;
+      varying vec2 v_uv;
+
+      uniform float u_time;
+      uniform float u_progress;
+      uniform vec3 u_baseColor;
+      uniform vec3 u_deepColor;
+      uniform vec3 u_goldColor;
+
+      // Persistent vertical curtain folds anchored to cloth coordinate u
+      float curtainDepth(vec2 uv, float t, float vel) {
+        float u = uv.x;
+        float v = uv.y;
+
+        float uDrape = u + (u - 0.5) * v * 0.08;
+        float breeze = sin(t * 1.25 - v * 2.4 + u * 4.5) * (0.018 + 0.022 * vel) * v;
+        float uFold = uDrape + breeze;
+
+        float pleat1 = sin(uFold * 20.0 + sin(uFold * 6.0) * 0.65);
+        float pleat2 = sin(uFold * 33.0 + 1.35 + cos(uFold * 8.0) * 0.4) * 0.38;
+        float pleat3 = sin(uFold * 11.0 - 0.8) * 0.45;
+
+        float ripple = sin(v * 5.5 - t * 1.8 + uFold * 7.0) * (0.12 + 0.10 * vel) * (0.25 + 0.75 * v);
+
+        return (pleat1 * 0.62 + pleat2 * 0.28 + pleat3 * 0.30 + ripple);
+      }
+
+      void main() {
+        vec2 uv = v_uv;
+        float vel = sin(u_progress * 3.14159265);
+        float eps = 0.0025;
+
+        float h  = curtainDepth(uv, u_time, vel);
+        float hx = curtainDepth(uv + vec2(eps, 0.0), u_time, vel);
+        float hy = curtainDepth(uv + vec2(0.0, eps), u_time, vel);
+
+        float dx = (hx - h) / eps;
+        float dy = (hy - h) / eps;
+        vec3 N = normalize(vec3(-dx * 0.14, -dy * 0.14, 1.0));
+        vec3 V = vec3(0.0, 0.0, 1.0);
+
+        vec3 L1 = normalize(vec3(-0.55, 0.42, 0.72));
+        vec3 L2 = normalize(vec3(0.65, 0.20, 0.65));
+
+        float diff1 = max(dot(N, L1), 0.0);
+        float diff2 = max(dot(N, L2), 0.0);
+
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+
+        float specTight1 = pow(max(dot(N, H1), 0.0), 34.0);
+        float specBroad1 = pow(max(dot(N, H1), 0.0), 7.0);
+        float specTight2 = pow(max(dot(N, H2), 0.0), 26.0);
+
+        float valleyAO = smoothstep(-1.15, 0.75, h);
+        vec3 clothColor = mix(u_deepColor, u_baseColor, valleyAO * (0.45 + 0.55 * diff1));
+
+        float ridgeMask = smoothstep(-0.15, 0.85, h);
+        vec3 satinSheen = mix(u_baseColor * 1.45, u_goldColor, 0.55) * specBroad1 * 0.42 * ridgeMask;
+        vec3 goldHighlight = u_goldColor * (specTight1 * 0.95 + specTight2 * 0.35) * ridgeMask;
+        vec3 fillLight = u_baseColor * diff2 * 0.25 * valleyAO;
+
+        vec3 finalColor = clothColor + fillLight + satinSheen + goldHighlight;
+
+        // Soft feathered hem on left and right edges so there is no hard cut
+        float edgeAlpha = smoothstep(0.0, 0.035, uv.x) * smoothstep(1.0, 0.965, uv.x);
+
+        gl_FragColor = vec4(finalColor, edgeAlpha);
+      }
+    `;
+
+    function compileShader(type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      return shader;
+    }
+
+    const program = gl.createProgram();
+    gl.attachShader(program, compileShader(gl.VERTEX_SHADER, vsSource));
+    gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fsSource));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    const cols = 64, rows = 40;
+    const vertices = [];
+    const indices = [];
+
+    for (let y = 0; y <= rows; y++) {
+      for (let x = 0; x <= cols; x++) {
+        vertices.push(x / cols, y / rows);
+      }
+    }
+
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = y * (cols + 1) + x;
+        indices.push(i, i + 1, i + cols + 1);
+        indices.push(i + 1, i + cols + 2, i + cols + 1);
+      }
+    }
+
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+    const uvLoc = gl.getAttribLocation(program, 'a_uv');
+    gl.enableVertexAttribArray(uvLoc);
+    gl.vertexAttribPointer(uvLoc, 2, gl.FLOAT, false, 0, 0);
+
+    const timeLoc = gl.getUniformLocation(program, 'u_time');
+    const progressLoc = gl.getUniformLocation(program, 'u_progress');
+    const baseLoc = gl.getUniformLocation(program, 'u_baseColor');
+    const deepLoc = gl.getUniformLocation(program, 'u_deepColor');
+    const goldLoc = gl.getUniformLocation(program, 'u_goldColor');
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    let rafId = null;
+
+    function runCurtainTransition(onMidpoint) {
+      if (rafId) cancelAnimationFrame(rafId);
+
+      const duration = 1550;
+      const start = performance.now();
+      let swapped = false;
+
+      function frame(now) {
+        const elapsed = now - start;
+        const rawT = Math.min(1, elapsed / duration);
+        const progress = easeInOutCubic(rawT);
+
+        if (!swapped && rawT >= 0.5) {
+          swapped = true;
+          if (typeof onMidpoint === 'function') onMidpoint();
+        }
+
+        gl.uniform1f(timeLoc, elapsed * 0.001);
+        gl.uniform1f(progressLoc, progress);
+        gl.uniform3fv(baseLoc, currentPreset.base);
+        gl.uniform3fv(deepLoc, currentPreset.deep);
+        gl.uniform3fv(goldLoc, currentPreset.gold);
+
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+
+        if (rawT < 1) {
+          rafId = requestAnimationFrame(frame);
+        } else {
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          rafId = null;
+        }
+      }
+
+      rafId = requestAnimationFrame(frame);
+    }
+
+    document.querySelectorAll('.btn[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn[data-preset]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPreset = PRESETS[btn.dataset.preset];
+      });
+    });
+
+    const sceneOne = document.getElementById('sceneOne');
+    const sceneTwo = document.getElementById('sceneTwo');
+
+    document.getElementById('pullBtn').addEventListener('click', () => {
+      runCurtainTransition(() => {
+        const showingOne = sceneOne.classList.contains('active');
+        sceneOne.classList.toggle('active', !showingOne);
+        sceneTwo.classList.toggle('active', showingOne);
+      });
+    });
+  </script>
+</body>
+</html>

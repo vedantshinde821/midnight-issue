@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Liquid Glass Touch Ripple — Trial</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ebe8e1;
+      --paper: rgba(247, 245, 240, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --ink: #181818;
+      --muted: #5c5a55;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(255, 252, 245, 0.95) 0%, transparent 45%),
+        radial-gradient(circle at 82% 30%, rgba(218, 204, 182, 0.65) 0%, transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(235, 224, 205, 0.8) 0%, transparent 55%);
+      color: var(--ink);
+      font-family: 'Space Mono', monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--paper);
+      backdrop-filter: blur(24px) saturate(155%);
+      -webkit-backdrop-filter: blur(24px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow:
+        0 20px 50px rgba(24, 24, 24, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    .kicker {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    h1 span {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 34px;
+    }
+
+    p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 130px;
+      min-height: 46px;
+      padding: 12px 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(247, 245, 240, 0.54) 100%);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow:
+        0 6px 18px rgba(24, 24, 24, 0.07),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      transition: transform 0.3s var(--spring), box-shadow 0.3s var(--spring);
+    }
+
+    .btn.dark {
+      background: linear-gradient(180deg, rgba(38, 38, 40, 0.88) 0%, rgba(18, 18, 20, 0.84) 100%);
+      color: #f7f5f0;
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 10px 24px rgba(24, 24, 24, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+
+    .btn:active {
+      transform: scale(0.955);
+    }
+
+    /* Liquid Glass Touch Ripple Layer */
+    .liquid-ripple-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9995;
+      overflow: hidden;
+    }
+
+    /* Quick-tap expanding glass ring with champagne-gold rim */
+    .liquid-ring {
+      position: fixed;
+      width: 120px;
+      height: 120px;
+      margin-left: -60px;
+      margin-top: -60px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.0) 38%,
+        rgba(248, 224, 174, 0.28) 64%,
+        rgba(255, 255, 255, 0.75) 74%,
+        rgba(255, 255, 255, 0.0) 82%
+      );
+      box-shadow:
+        0 0 18px rgba(200, 169, 110, 0.28),
+        inset 0 0 12px rgba(255, 255, 255, 0.65);
+      will-change: transform, opacity;
+      animation: liquidRippleOut 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes liquidRippleOut {
+      0% {
+        transform: translate3d(var(--x), var(--y), 0) scale(0.18);
+        opacity: 0.95;
+      }
+      55% {
+        opacity: 0.62;
+      }
+      100% {
+        transform: translate3d(var(--x), var(--y), 0) scale(1.65);
+        opacity: 0;
+      }
+    }
+
+    /* Press-and-hold glowing frosted bead under finger */
+    .liquid-hold-glow {
+      position: fixed;
+      width: 76px;
+      height: 76px;
+      margin-left: -38px;
+      margin-top: -38px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 35% 30%,
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(242, 222, 182, 0.36) 45%,
+        rgba(255, 255, 255, 0.0) 72%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow:
+        0 8px 24px rgba(200, 169, 110, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.95);
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0) scale(0.35);
+      transition: opacity 0.2s ease, transform 0.28s var(--spring);
+      will-change: transform, opacity;
+    }
+
+    .liquid-hold-glow.active {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="liquid-ripple-layer" id="rippleLayer" aria-hidden="true">
+    <div class="liquid-hold-glow" id="holdGlow"></div>
+  </div>
+
+  <main class="card">
+    <p class="kicker">TRIAL SANDBOX • 60FPS</p>
+    <h1>Liquid Glass <span>Touch</span></h1>
+    <p>Tap anywhere for a champagne-gold glass ripple, or press and hold to feel the frosted bead swell under your finger.</p>
+
+    <div class="btn-row">
+      <button type="button" class="btn dark">✦ TAP ME</button>
+      <button type="button" class="btn">HOLD &amp; RELEASE</button>
+    </div>
+  </main>
+
+  <script>
+    const rippleLayer = document.getElementById('rippleLayer');
+    const holdGlow = document.getElementById('holdGlow');
+    let holding = false;
+    let holdX = 0;
+    let holdY = 0;
+
+    function spawnRipple(x, y) {
+      const ring = document.createElement('span');
+      ring.className = 'liquid-ring';
+      ring.style.setProperty('--x', `${x}px`);
+      ring.style.setProperty('--y', `${y}px`);
+      rippleLayer.appendChild(ring);
+      ring.addEventListener('animationend', () => ring.remove(), { once: true });
+    }
+
+    function updateHoldGlow(x, y, scale) {
+      holdGlow.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+      holding = true;
+      holdX = e.clientX;
+      holdY = e.clientY;
+      spawnRipple(holdX, holdY);
+      holdGlow.classList.add('active');
+      updateHoldGlow(holdX, holdY, 1);
+    }, { passive: true });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!holding) return;
+      holdX = e.clientX;
+      holdY = e.clientY;
+      updateHoldGlow(holdX, holdY, 1.05);
+    }, { passive: true });
+
+    function endHold() {
+      if (!holding) return;
+      holding = false;
+      holdGlow.classList.remove('active');
+      updateHoldGlow(holdX, holdY, 0.35);
+    }
+
+    window.addEventListener('pointerup', endHold, { passive: true });
+    window.addEventListener('pointercancel', endHold, { passive: true });
+  </script>
+</body>
+</html>

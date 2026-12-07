@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>July 19 &amp; Beyond — For Bubu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f7f5f0;
+      --ink: #181818;
+      --muted: #3f3d39;
+      --line: #181818;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: #181818;
+      padding: max(24px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    /* Blurred background video without edit audio */
+    .bg-video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(2.5px) brightness(0.92) saturate(1.02);
+      transform: scale(1.04);
+      display: block;
+    }
+
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgba(24, 24, 24, 0.22);
+      pointer-events: none;
+    }
+
+    .note-sheet {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      margin: 0 auto;
+      background: rgba(247, 245, 240, 0.54);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      border: 1.5px solid var(--line);
+      padding: 24px 24px 28px;
+      box-shadow: 7px 7px 0px rgba(24, 24, 24, 0.22);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .audio-btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      background: var(--ink);
+      color: var(--paper);
+      cursor: pointer;
+      min-height: 40px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .audio-btn:hover {
+      background: #333333;
+    }
+
+    .kicker {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 36px;
+      line-height: 1.15;
+      margin-bottom: 18px;
+      text-shadow: 0 1px 10px rgba(247, 245, 240, 0.7);
+    }
+
+    .story-para {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      line-height: 1.62;
+      color: var(--ink);
+      margin-bottom: 16px;
+      text-shadow: 0 1px 8px rgba(247, 245, 240, 0.65);
+    }
+
+    .sign {
+      margin-top: 20px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--ink);
+      text-shadow: 0 1px 8px rgba(247, 245, 240, 0.65);
+    }
+
+    @media (max-width: 600px) {
+      .note-sheet {
+        padding: 20px 18px 24px;
+      }
+      h1 {
+        font-size: 30px;
+      }
+      .story-para {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-video-wrap">
+    <video id="bgEditVideo" autoplay loop muted playsinline preload="auto">
+      <source src="edit.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <div class="bg-scrim"></div>
+
+  <article class="note-sheet">
+    <div class="top-bar">
+      <span>JULY 19 &amp; BEYOND — FOR BUBU</span>
+      <button id="toggleAudioBtn" class="audio-btn" type="button">🔊 PAUSE SONG</button>
+    </div>
+
+    <p class="kicker">PRIVATE LETTER • VEDANT</p>
+    <h1>How Everything Changed on July 19.</h1>
+
+    <p class="story-para">
+      After Class 12 results came out, life felt genuinely miserable. Watching my grades drop hit harder than I expected, and for months I stayed stuck in my own head—frustrated, overthinking everything, and carrying that weight around every single day up until July 19.
+    </p>
+
+    <p class="story-para">
+      Then you came into my life, Bubu, and everything slowly started changing. Those first two months weren't easy—there was so much uncertainty around us, and neither of us knew how things would turn out. Yet instead of walking away when things felt complicated, we stayed, talked through the doubts, and figured it out one day at a time. Surviving those first two months with you showed me what real effort looks like. Walking into 2027 knowing we made it past all of that makes me grateful for every single day with you.
+    </p>
+
+    <p class="sign">— Vedant</p>
+  </article>
+
+  <audio id="bgSong" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    const bgEditVideo = document.getElementById('bgEditVideo');
+    const bgSong = document.getElementById('bgSong');
+    const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+
+    bgEditVideo.muted = true;
+    bgEditVideo.volume = 0;
+
+    function syncAudioButton() {
+      if (!bgSong.paused) {
+        toggleAudioBtn.textContent = '🔊 PAUSE SONG';
+      } else {
+        toggleAudioBtn.textContent = '🔇 PLAY SONG';
+      }
+    }
+
+    function tryPlaySong() {
+      bgSong.play().then(syncAudioButton).catch(syncAudioButton);
+    }
+
+    window.addEventListener('DOMContentLoaded', tryPlaySong);
+    window.addEventListener('click', () => {
+      if (bgSong.paused) tryPlaySong();
+    }, { once: true });
+
+    toggleAudioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (bgSong.paused) {
+        tryPlaySong();
+      } else {
+        bgSong.pause();
+        syncAudioButton();
+      }
+    });
+  </script>
+</body>
+</html>
